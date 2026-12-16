@@ -16,10 +16,14 @@
 
 loader:
     mov $kernel_stack, %esp
+    push %ebx            # preserve multiboot info pointer
+    push %eax            # preserve multiboot magic
     call callConstructors
-    push %eax
-    push %ebx
-    
+    pop %eax
+    pop %ebx
+    push %eax            # 2nd argument: multiboot magic
+    push %ebx            # 1st argument: multiboot info pointer
+
     call kernelMain
 
 
