@@ -1,6 +1,6 @@
 
 #include <drivers/mouse.h>
-void printf(char* s);
+void printf(const char* s, ...);
 
 
     MouseDriver::MouseDriver(InterruptManager* manager)
@@ -43,7 +43,7 @@ void printf(char* s);
 
 
     
-void printf(char* s);
+void printf(const char* s, ...);
     
     uint32_t MouseDriver::HandleInterrupt(uint32_t esp)
     {

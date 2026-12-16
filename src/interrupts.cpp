@@ -1,7 +1,7 @@
 
 #include <hardware communication/interrupts.h>
 
-void printf(char* str);
+void printf(const char* str, ...);
 
 
 

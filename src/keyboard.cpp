@@ -1,6 +1,6 @@
 
 #include <drivers/keyboard.h>
-void printf(char* s);
+void printf(const char* s, ...);
 
 
 KeyboardDriver::KeyboardDriver(InterruptManager* manager)
@@ -28,7 +28,7 @@ void KeyboardDriver::Activate()
 }
 
 
-void printf(char*);
+void printf(const char*, ...);
 
 uint32_t KeyboardDriver::HandleInterrupt(uint32_t esp)
 {
