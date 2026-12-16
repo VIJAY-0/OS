@@ -5,7 +5,7 @@
 #include <common/types.h>
 #include <hardware communication/interrupts.h>
 #include <hardware communication/port.h>
-#include <Drivers/Driver.h>
+#include <drivers/driver.h>
 
     class MouseDriver : public InterruptHandler ,public Driver
     {
