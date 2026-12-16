@@ -18,7 +18,7 @@ objects =   obj/loader.o \
 
 
 run :mykernel.iso
-	qemu-system-i386 mykernel.iso
+	qemu-system-i386 -cdrom mykernel.iso -display curses
 
 obj/%.o: src/%.cpp
 	mkdir -p $(@D)
