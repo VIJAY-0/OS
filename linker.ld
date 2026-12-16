@@ -5,6 +5,7 @@ OUTPUT_ARCH(i386:i386)
 SECTIONS
 {
   . = 0x0100000;
+  kernel_start = .;
 
   .text :
   {
@@ -26,7 +27,10 @@ SECTIONS
   .bss  :
   {
     *(.bss)
+    *(COMMON)
   }
+
+  kernel_end = .;
 
   /DISCARD/ : { *(.fini_array*) *(.comment) }
 }

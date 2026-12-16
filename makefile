@@ -17,6 +17,7 @@ objects =   obj/loader.o \
 			obj/mouse.o  \
 			obj/timer.o  \
 			obj/serial.o  \
+			obj/pmm.o  \
 
 
 run :mykernel.iso
