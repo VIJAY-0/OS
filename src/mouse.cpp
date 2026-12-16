@@ -28,14 +28,24 @@ void printf(const char* s, ...);
                             | (VideoMemory[80*y+x] & 0x00FF);
 
         commandport.Write(0xA8);
-        commandport.Write(0x20); // command 0x60 = read controller command byte
+        while(commandport.Read() & 0x1) // drain any pending keyboard data
+            dataport.Read();
+        commandport.Write(0x20); // command 0x20 = read controller command byte
+        while(!(commandport.Read() & 0x1))
+        {
+            // wait until the configuration byte is available
+        }
         uint8_t status = dataport.Read() | 2;
         commandport.Write(0x60); // command 0x60 = set controller command byte
         dataport.Write(status);
 
         commandport.Write(0xD4);
         dataport.Write(0xF4);
-        dataport.Read();
+        while(!(commandport.Read() & 0x1))
+        {
+            // wait for the acknowledge (0xFA)
+        }
+        dataport.Read(); // discard the acknowledge
         printf("Mouse Driver Active...\n");
 
     }

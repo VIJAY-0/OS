@@ -20,10 +20,19 @@ void KeyboardDriver::Activate()
         dataport.Read();
     commandport.Write(0xae); // activate interrupts
     commandport.Write(0x20); // command 0x20 = read controller command byte
+    while(!(commandport.Read() & 0x1))
+    {
+        // wait until the configuration byte is available
+    }
     uint8_t status = (dataport.Read() | 1) & ~0x10;
     commandport.Write(0x60); // command 0x60 = set controller command byte
     dataport.Write(status);
-    dataport.Write(0xf4);
+    dataport.Write(0xf4); // enable scanning
+    while(!(commandport.Read() & 0x1))
+    {
+        // wait for the acknowledge (0xFA)
+    }
+    dataport.Read(); // discard the acknowledge
     printf("KeyBoard Driver Active ...\n");
 }
 
