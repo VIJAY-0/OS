@@ -16,6 +16,7 @@ objects =   obj/loader.o \
 			obj/keyboard.o  \
 			obj/mouse.o  \
 			obj/serial.o  \
+			obj/pmm.o  \
 
 
 run :mykernel.iso
