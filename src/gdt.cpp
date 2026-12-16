@@ -12,6 +12,30 @@ GlobalDescriptorTable::GlobalDescriptorTable()
     i[1] = (uint32_t)this;
     i[0] = sizeof(GlobalDescriptorTable) << 16;
     asm volatile("lgdt (%0) ": :"p" (((uint8_t *) i)+2));
+
+    // The CPU caches the descriptor bytes on load, so segment registers that
+    // still point into GRUB's GDT keep working until they are reloaded. Our
+    // code/data selectors do not match GRUB's, so reload every segment now.
+    uint16_t codeSegment = CodeSegmentSelector();
+    uint16_t dataSegment = DataSegmentSelector();
+
+    struct
+    {
+        uint32_t offset;
+        uint16_t selector;
+    } __attribute__((packed)) farPointer;
+
+    farPointer.offset = (uint32_t)&&reloaded;
+    farPointer.selector = codeSegment;
+    asm volatile("ljmp *%0" : : "m"(farPointer) : "memory");
+reloaded:
+    asm volatile(
+        "movw %0, %%ds\n"
+        "movw %0, %%es\n"
+        "movw %0, %%fs\n"
+        "movw %0, %%gs\n"
+        "movw %0, %%ss\n"
+        : : "r"(dataSegment) : "memory");
 }
 
 GlobalDescriptorTable::~GlobalDescriptorTable()
