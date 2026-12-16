@@ -10,6 +10,17 @@
 # and the interrupt vector, so int_bottom always sees the same frame:
 #   [vector] [error code] [eip] [cs] [eflags] ...
 
+.macro ExceptionStub num, has_error=0
+.global exception_stub_\num
+exception_stub_\num:
+.if \has_error == 0
+    pushl $0
+.endif
+    pushl $\num
+    jmp int_bottom
+.endm
+
+
 .macro HandleInterruptRequest num
 .global _ZN16InterruptManager26HandleInterruptRequest\num\()Ev
 _ZN16InterruptManager26HandleInterruptRequest\num\()Ev:
@@ -17,6 +28,40 @@ _ZN16InterruptManager26HandleInterruptRequest\num\()Ev:
     pushl $\num + IRQ_BASE
     jmp int_bottom
 .endm
+
+
+ExceptionStub 0
+ExceptionStub 1
+ExceptionStub 2
+ExceptionStub 3
+ExceptionStub 4
+ExceptionStub 5
+ExceptionStub 6
+ExceptionStub 7
+ExceptionStub 8, 1      # double fault pushes an error code
+ExceptionStub 9
+ExceptionStub 10, 1     # invalid TSS
+ExceptionStub 11, 1     # segment not present
+ExceptionStub 12, 1     # stack-segment fault
+ExceptionStub 13, 1     # general protection fault
+ExceptionStub 14, 1     # page fault
+ExceptionStub 15
+ExceptionStub 16
+ExceptionStub 17, 1     # alignment check
+ExceptionStub 18
+ExceptionStub 19
+ExceptionStub 20
+ExceptionStub 21, 1     # control protection
+ExceptionStub 22
+ExceptionStub 23
+ExceptionStub 24
+ExceptionStub 25
+ExceptionStub 26
+ExceptionStub 27
+ExceptionStub 28
+ExceptionStub 29, 1     # VMM communication exception
+ExceptionStub 30, 1     # security exception
+ExceptionStub 31
 
 
 HandleInterruptRequest 0x00
