@@ -5,6 +5,7 @@
 #include <drivers/mouse.h>
 #include <drivers/driver.h>
 #include <drivers/serial.h>
+#include <MemoryManagement/PhysicalMemoryManager.h>
 #include <stdarg.h>
 
 
@@ -13,6 +14,7 @@
 
 static uint16_t* const VideoMemory = (uint16_t*)0xb8000;
 static uint8_t x = 0, y = 0;
+static PhysicalMemoryManager memoryManager;
 
 static void PutChar(char c)
 {
@@ -167,10 +169,45 @@ extern "C" void callConstructors()
 
 
 
-extern "C" void kernelMain(const void* multiboot_structure, uint32_t /*multiboot_magic*/)
+extern "C" void kernelMain(const void* multiboot_structure, uint32_t multiboot_magic)
 {
     ClearScreen();
     printf("hello .....\n");
+    printf("Multiboot magic: %x\n", multiboot_magic);
+    printf("Multiboot info:  %x\n", (uint32_t)multiboot_structure);
+
+    if(!memoryManager.Initialize(multiboot_structure, multiboot_magic))
+    {
+        printf("PMM initialization failed - halting\n");
+        while(1)
+            asm volatile("cli; hlt");
+    }
+
+    {
+        uint32_t freeBefore = memoryManager.FreeFrames();
+        uint32_t frames[8];
+        bool ok = true;
+
+        for(int i = 0; i < 8; ++i)
+        {
+            frames[i] = memoryManager.AllocateFrame();
+            if(frames[i] == 0 || (frames[i] & 0xFFF) != 0)
+                ok = false;
+            for(int j = 0; j < i; ++j)
+                if(frames[i] == frames[j])
+                    ok = false;
+        }
+
+        for(int i = 0; i < 8; ++i)
+            if(frames[i] != 0)
+                memoryManager.FreeFrame(frames[i]);
+
+        if(memoryManager.FreeFrames() != freeBefore)
+            ok = false;
+
+        printf("PMM self-test: %s (first=0x%x, free=%u)\n",
+            ok ? "PASS" : "FAIL", frames[0], memoryManager.FreeFrames());
+    }
 
     GlobalDescriptorTable gdt;
     printf("GDT Loaded...\n");
